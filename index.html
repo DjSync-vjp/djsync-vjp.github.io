@@ -141,6 +141,50 @@ Inspect cage: Tap the magnifying glass. While yellow, drag to look and pinch to 
   </form>
 </dialog>
 
+<script>
+let wolfAudio;
+
+function playWolfPhrase() {
+  wolfAudio ||= new (
+    window.AudioContext ||
+    window.webkitAudioContext
+  )();
+
+  wolfAudio.resume();
+
+  const notes = [
+    [800, 1500, 0, .22],
+    [1100, 1800, .32, .35],
+    [1800, 650, .67, .30]
+  ];
+
+  notes.forEach(([start, end, delay, duration]) => {
+    const t = wolfAudio.currentTime + delay;
+    const osc = wolfAudio.createOscillator();
+    const gain = wolfAudio.createGain();
+
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(start, t);
+    osc.frequency.exponentialRampToValueAtTime(
+      end, t + duration
+    );
+
+    gain.gain.setValueAtTime(.001, t);
+    gain.gain.exponentialRampToValueAtTime(
+      .12, t + .025
+    );
+    gain.gain.exponentialRampToValueAtTime(
+      .001, t + duration
+    );
+
+    osc.connect(gain);
+    gain.connect(wolfAudio.destination);
+    osc.start(t);
+    osc.stop(t + duration + .01);
+  });
+}
+</script>
+
 </body>
 </html>
  
